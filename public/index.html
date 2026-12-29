@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bffchat v2 — دردشة الأصدقاء</title>
+  <meta name="theme-color" content="#0B66FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bffchat v2" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B66FF'/%3E%3Cpath d='M7 9.5C7 7.6 8.6 6 10.5 6h11C23.4 6 25 7.6 25 9.5v8c0 1.9-1.6 3.5-3.5 3.5h-5.8L11 24.8c-.6.5-1.5.1-1.5-.7V21H10.5C8.6 21 7 19.4 7 17.5v-8z' fill='%23fff'/%3E%3Ccircle cx='12.5' cy='13.5' r='1.4' fill='%230B66FF'/%3E%3Ccircle cx='16' cy='13.5' r='1.4' fill='%230B66FF'/%3E%3Ccircle cx='19.5' cy='13.5' r='1.4' fill='%230B66FF'/%3E%3C/svg%3E" />
+  <meta name="description" content="Bffchat الإصدار 2: دردشة حقيقية بالزمن الفعلي للأصدقاء بدون بوتات — جروبات بأذونات، صانع ملصقات مخصص، فويس، وإشعارات خارجية فورية." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- Floating Notification Stack -->
+  <div id="toast-stack" aria-live="polite"></div>
+
+  <!-- ============================================================
+       1. AUTH SCREEN
+       ============================================================ -->
+  <section id="auth-screen">
+    <div class="auth-shell">
+      <div class="auth-brand">
+        <div class="auth-brand-inner">
+          <div class="brand-logo-row">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path d="M5 7.5C5 5.567 6.567 4 8.5 4h11C21.433 4 23 5.567 23 7.5v8.2c0 1.933-1.567 3.5-3.5 3.5h-5.8L9 23.2c-.6.5-1.5.07-1.5-.71v-3.29H8.5C6.567 19.2 5 17.633 5 15.7V7.5Z" fill="#FFFFFF"/>
+                <circle cx="10.5" cy="11.6" r="1.4" fill="#0B66FF"/>
+                <circle cx="14" cy="11.6" r="1.4" fill="#0B66FF"/>
+                <circle cx="17.5" cy="11.6" r="1.4" fill="#0B66FF"/>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title" style="display:flex;align-items:center;gap:8px">Bffchat <span class="v2-badge">إصدار 2</span></div>
+              <div class="brand-tagline">مساحة الأصدقاء الخاصة بك • التحديث الجديد</div>
+            </div>
+          </div>
+          <h1 class="auth-hero-h">تطبيق بديل لواتساب، معمول للأصدقاء وبس</h1>
+          <p class="auth-hero-p">جديد في الإصدار 2: جروبات بصورة وأذونات كاملة، صانع ملصقات زي واتساب (كلام ورسم وملصق فوق ملصق)، وإشعارات خارجية بتوصلك بره التطبيق!</p>
+          <div class="feature-list">
+            <div class="feature-item">👥 جروبات الأصدقاء: صورة خاصة وأذونات تغيير الاسم والصورة</div>
+            <div class="feature-item">🎨 صانع ملصقات: اكتب وارسم وحط ملصق فوق ملصق زي واتساب</div>
+            <div class="feature-item">🔔 إشعارات خارجية خارج التطبيق + صوت وشارة unread</div>
+            <div class="feature-item">🔗 <span>رابط URL خاص + خصوصية كاملة وحساب <span class="ltr">@bffchat</span> الموثّق</span></div>
+          </div>
+        </div>
+        <div class="auth-brand-footer">
+          <span>Bffchat v2 • محادثات حقيقية بالزمن الفعلي</span>
+          <button type="button" class="theme-pill-light" id="auth-theme-toggle">
+            <span id="auth-theme-icon">🌙</span>
+            <span id="auth-theme-label">الوضع الداكن</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-form-pane">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-auth-tab="signup">حساب جديد</button>
+          <button type="button" class="tab-btn" data-auth-tab="login">تسجيل الدخول</button>
+          <button type="button" class="tab-btn" data-auth-tab="admin">أدمن @bffchat</button>
+        </div>
+
+        <!-- SIGN UP -->
+        <form id="form-signup" class="auth-form" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="su-name">اسم المستخدم</label>
+            <div class="input-wrap">
+              <input id="su-name" type="text" placeholder="مثال: أحمد" maxlength="28" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="su-url">
+              <span>الرابط الخاص بك (URL)</span>
+              <span style="font-weight:500;font-size:11.5px;color:var(--text-muted)">حروف إنجليزية وأرقام فقط</span>
+            </label>
+            <div class="input-wrap" id="su-url-wrap">
+              <span class="url-prefix dynamic-origin-prefix">@</span>
+              <input id="su-url" class="ltr" type="text" placeholder="ahmed_bff" maxlength="24" required />
+            </div>
+            <div id="su-url-msg" class="field-msg info">ممنوع استخدام أسماء شركات مثل whatsapp أو facebook أو google.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="su-pass">كلمة المرور</label>
+            <div class="input-wrap">
+              <input id="su-pass" type="password" placeholder="4 حروف أو أرقام على الأقل" minlength="4" required />
+              <button type="button" class="icon-btn" data-toggle-pass="su-pass" aria-label="إظهار كلمة المرور">👁</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>اختر صورتك</span>
+              <button type="button" id="su-upload-trigger" style="color:var(--blue);font-size:12px;font-weight:700">رفع صورة من جهازك</button>
+              <input id="su-avatar-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <div class="avatar-picker-row" id="su-avatar-picker"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="su-submit-btn">إنشاء الحساب والدخول إلى Bffchat</button>
+          <div class="info-note">
+            🔗 بعد إنشاء حسابك تقدر تشارك رابط الدعوة الخاص بك مع أصحابك الحقيقيين ليبدؤوا الدردشة معك فوراً!
+          </div>
+        </form>
+
+        <!-- LOGIN -->
+        <form id="form-login" class="auth-form hidden" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="li-id">الرابط الخاص (URL) أو اسم المستخدم</label>
+            <div class="input-wrap">
+              <input id="li-id" class="ltr" type="text" placeholder="ahmed_bff أو اسم المستخدم" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="li-pass">كلمة المرور</label>
+            <div class="input-wrap">
+              <input id="li-pass" type="password" placeholder="أدخل كلمة المرور" required />
+              <button type="button" class="icon-btn" data-toggle-pass="li-pass" aria-label="إظهار كلمة المرور">👁</button>
+            </div>
+          </div>
+          <div id="li-msg" class="field-msg err"></div>
+          <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+          <div class="info-note">
+            🔐 حسابات حقيقية بالكامل — يتم تشفير كلمات المرور وحفظ المحادثات على السيرفر بشكل آمن.
+          </div>
+        </form>
+
+        <!-- ADMIN LOGIN -->
+        <form id="form-admin" class="auth-form hidden" autocomplete="off">
+          <div class="privacy-shield">
+            <span style="font-size:20px">🛡️</span>
+            <div>
+              <strong>حساب الإدارة الموثّق <span class="ltr">@bffchat</span></strong><br />
+              يقدر يرسل تحديثات ورسائل لكل العالم، ولا يمكن لأحد مراسلته. وخصوصية التطبيق تمنعه من رؤية أي رسائل خاصة أو كلمات مرور — يشوف <strong>الاسم والصورة فقط</strong>.
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الحساب الرسمي</label>
+            <div class="input-wrap">
+              <input class="ltr" type="text" value="@bffchat" readonly style="font-weight:700;color:var(--blue)" />
+              <span class="verified-badge" id="admin-form-badge"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ad-pass">كلمة مرور الأدمن</label>
+            <div class="input-wrap">
+              <input id="ad-pass" type="password" placeholder="أدخل كلمة مرور الإدارة" required />
+              <button type="button" class="icon-btn" data-toggle-pass="ad-pass" aria-label="إظهار كلمة المرور">👁</button>
+            </div>
+          </div>
+          <div id="ad-msg" class="field-msg err"></div>
+          <button type="submit" class="btn btn-primary">الدخول كـ @bffchat</button>
+          <div class="info-note" id="admin-config-hint">
+            ⚙️ يتم ضبط كلمة مرور <strong class="ltr">@bffchat</strong> عبر متغير البيئة <code class="ltr">ADMIN_PASSWORD</code> على السيرفر.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. USER CHAT APP
+       ============================================================ -->
+  <section id="app-screen" class="hidden" style="flex-direction:column">
+    <!-- Live Connection Status Banner -->
+    <div id="conn-banner" class="conn-banner hidden" role="status">جارٍ إعادة الاتصال بالسيرفر...</div>
+
+    <!-- External Notifications Permission Banner -->
+    <div id="ext-notif-banner" class="ext-notif-banner hidden" role="region" aria-label="تفعيل الإشعارات الخارجية">
+      <div class="ext-notif-banner-text">
+        <span style="font-size:17px">🔔</span>
+        <span>فعّل <strong>الإشعارات الخارجية</strong> عشان توصلك الرسائل خارج التطبيق حتى لو سكرت التبويب أو صغّرت المتصفح!</span>
+      </div>
+      <div class="ext-notif-banner-actions">
+        <button type="button" class="ext-notif-btn" id="btn-enable-ext-notif">تفعيل الآن</button>
+        <button type="button" class="ext-notif-close" id="btn-dismiss-notif-banner" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+
+    <div class="app-container" id="app-container" style="flex:1;min-height:0">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="me-cluster">
+            <div class="avatar avatar-sm" id="me-avatar"></div>
+            <div class="me-info">
+              <div class="me-name" id="me-name"></div>
+              <button type="button" class="me-url-chip ltr" id="me-url-copy" title="انسخ رابطك الخاص"></button>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="icon-btn" id="btn-quick-theme" title="تبديل الوضع الداكن">🌙</button>
+            <button type="button" class="icon-btn" id="btn-open-create-group" title="إنشاء جروب جديد">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-open-add-friend" title="إضافة صديق بالرابط">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-open-settings" title="الإعدادات">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-search">
+          <div class="search-box">
+            <span style="color:var(--text-muted)">🔍</span>
+            <input id="chat-search" type="text" placeholder="ابحث عن محادثة أو جروب أو رابط..." />
+          </div>
+          <div class="filter-pills">
+            <button type="button" class="pill-btn active" data-filter="all">الكل</button>
+            <button type="button" class="pill-btn" data-filter="groups">الجروبات</button>
+            <button type="button" class="pill-btn" data-filter="unread">غير مقروء</button>
+            <button type="button" class="pill-btn" data-filter="official">@bffchat ✓</button>
+          </div>
+        </div>
+
+        <div class="chat-list" id="chat-list"></div>
+
+        <div class="sidebar-footer-cta">
+          <button type="button" class="btn btn-soft" style="flex:1" id="btn-share-my-url" title="نسخ رابطك الخاص">📋 رابطي</button>
+          <button type="button" class="btn btn-soft" style="flex:1" id="btn-create-group-bottom" title="إنشاء جروب جديد">👥 جروب</button>
+          <button type="button" class="btn btn-primary" style="flex:1.15" id="btn-add-friend-bottom">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            صديق
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Chat Canvas -->
+      <main class="main-pane chat-pattern" id="main-pane">
+        <!-- Empty State -->
+        <div class="empty-chat-state" id="empty-chat-state">
+          <div class="empty-illustration">
+            <svg width="46" height="46" viewBox="0 0 28 28" fill="none">
+              <path d="M5 7.5C5 5.567 6.567 4 8.5 4h11C21.433 4 23 5.567 23 7.5v8.2c0 1.933-1.567 3.5-3.5 3.5h-5.8L9 23.2c-.6.5-1.5.07-1.5-.71v-3.29H8.5C6.567 19.2 5 17.633 5 15.7V7.5Z" fill="currentColor"/>
+              <circle cx="10.5" cy="11.6" r="1.4" fill="#fff"/>
+              <circle cx="14" cy="11.6" r="1.4" fill="#fff"/>
+              <circle cx="17.5" cy="11.6" r="1.4" fill="#fff"/>
+            </svg>
+          </div>
+          <h2 style="font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px">أهلاً بك في Bffchat <span class="v2-chip-blue">إصدار 2</span></h2>
+          <p style="color:var(--text-secondary);max-width:380px;font-size:13.5px;line-height:1.6">
+            اعمل جروب مع صحابك بصورة وأذونات، صمّم ملصقاتك المخصصة زي واتساب، واستقبل الإشعارات خارج التطبيق!
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+            <button type="button" class="btn btn-primary" id="btn-empty-add">➕ محادثة بالرابط</button>
+            <button type="button" class="btn btn-soft" id="btn-empty-group">👥 إنشاء جروب</button>
+            <button type="button" class="btn btn-ghost" id="btn-empty-sticker">🎨 اصنع ملصقك</button>
+          </div>
+        </div>
+
+        <!-- Active Chat Container -->
+        <div id="active-chat-view" class="hidden" style="display:flex;flex-direction:column;height:100%">
+          <header class="chat-header">
+            <div class="chat-header-left">
+              <button type="button" class="icon-btn mobile-back-btn" id="btn-mobile-back" aria-label="رجوع">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <div id="chat-header-info-trigger" style="display:flex;align-items:center;gap:10px;min-width:0">
+                <div class="avatar-wrap">
+                  <div class="avatar" id="chat-header-avatar"></div>
+                  <span class="status-dot hidden" id="chat-header-dot"></span>
+                </div>
+                <div style="min-width:0">
+                  <div class="chat-header-name" id="chat-header-name"></div>
+                  <div class="chat-header-sub" id="chat-header-sub"></div>
+                </div>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="icon-btn hidden" id="btn-group-info" title="إعدادات وأذونات الجروب">⚙️</button>
+              <button type="button" class="icon-btn" id="btn-copy-peer-url" title="نسخ رابط الصديق">🔗</button>
+            </div>
+          </header>
+
+          <div class="messages-scroll" id="messages-scroll"></div>
+
+          <!-- Reply Preview Bar -->
+          <div class="reply-bar hidden" id="reply-bar">
+            <div class="reply-bar-text">
+              <div class="reply-bar-author" id="reply-bar-author"></div>
+              <div class="reply-bar-preview" id="reply-bar-preview"></div>
+            </div>
+            <button type="button" class="icon-btn" id="btn-cancel-reply" aria-label="إلغاء الرد">✕</button>
+          </div>
+
+          <!-- Composer -->
+          <div class="composer-wrap" id="composer-wrap">
+            <!-- Locked state for @bffchat -->
+            <div class="locked-composer hidden" id="locked-composer">
+              <span>🔒</span>
+              <span>لا يمكنك إرسال رسائل إلى <strong class="ltr">@bffchat</strong> — هذا الحساب الرسمي مخصص لإرسال التحديثات لكل العالم فقط.</span>
+            </div>
+
+            <!-- Picker Popover (Stickers / Emoji) -->
+            <div class="picker-popover hidden" id="picker-popover">
+              <div class="picker-header">
+                <div class="picker-tabs" id="picker-tabs"></div>
+                <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+                  <button type="button" class="picker-create-sticker-btn" id="btn-picker-make-sticker" title="صمّم ملصقك المخصص">＋ ملصق</button>
+                  <button type="button" class="icon-btn" style="width:28px;height:28px" id="btn-close-picker">✕</button>
+                </div>
+              </div>
+              <div id="picker-content"></div>
+            </div>
+
+            <!-- Attach Menu -->
+            <div class="attach-menu hidden" id="attach-menu">
+              <button type="button" class="attach-item" id="btn-attach-sticker-maker">
+                <span class="attach-ico">🎨</span>
+                <span>صانع الملصقات (زي واتساب)</span>
+              </button>
+              <button type="button" class="attach-item" id="btn-attach-image">
+                <span class="attach-ico">🖼️</span>
+                <span>إرسال صورة</span>
+              </button>
+              <button type="button" class="attach-item" id="btn-attach-video">
+                <span class="attach-ico">🎬</span>
+                <span>إرسال فيديو</span>
+              </button>
+            </div>
+            <input id="file-image-input" type="file" accept="image/*" class="hidden" />
+            <input id="file-video-input" type="file" accept="video/*" class="hidden" />
+
+            <!-- Regular Composer Row -->
+            <div class="composer-row" id="composer-row">
+              <div class="composer-input-box">
+                <button type="button" class="icon-btn" style="width:34px;height:34px" id="btn-open-emoji" title="إيموجي">😊</button>
+                <button type="button" class="icon-btn" style="width:34px;height:34px" id="btn-open-stickers" title="ملصقات Bffchat">🏷️</button>
+                <textarea id="msg-input" rows="1" placeholder="اكتب رسالة لصاحبك..."></textarea>
+                <button type="button" class="icon-btn" style="width:34px;height:34px" id="btn-open-attach" title="إرسال صورة أو فيديو">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+              </div>
+              <button type="button" class="send-round-btn" id="btn-send-or-mic" title="تسجيل رسالة صوتية">
+                <span id="send-or-mic-icon"></span>
+              </button>
+            </div>
+
+            <!-- Voice Recording Bar -->
+            <div class="recording-bar hidden" id="recording-bar">
+              <div class="rec-indicator">
+                <span class="rec-dot"></span>
+                <span id="rec-timer" class="ltr">0:00</span>
+                <span style="font-size:12px;opacity:.85" id="rec-mode-label">جارٍ التسجيل...</span>
+              </div>
+              <div class="rec-wave"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="icon-btn" style="color:var(--red);background:var(--bg-sidebar)" id="btn-rec-cancel" title="إلغاء التسجيل">🗑️</button>
+                <button type="button" class="send-round-btn" style="width:38px;height:38px" id="btn-rec-send" title="إرسال الرسالة الصوتية">➤</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       3. ADMIN @bffchat CONSOLE
+       ============================================================ -->
+  <section id="admin-screen" class="hidden">
+    <header class="admin-topbar">
+      <div class="me-cluster">
+        <div class="avatar" id="admin-top-avatar"></div>
+        <div>
+          <div class="me-name" style="font-size:16px">
+            <span class="ltr">@bffchat</span>
+            <span class="verified-badge" id="admin-top-badge"></span>
+            <span style="font-size:11.5px;background:var(--blue-soft);color:var(--blue);padding:2px 8px;border-radius:99px;font-weight:700">لوحة الأدمن</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary)">بث التحديثات لكل العالم • خصوصية المستخدمين محمية</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="admin-theme-btn" title="تبديل الوضع الداكن">🌙</button>
+        <button type="button" class="btn btn-soft" style="padding:8px 14px;font-size:13px" id="admin-settings-btn">⚙️ الإعدادات</button>
+        <button type="button" class="btn btn-danger" style="padding:8px 14px;font-size:13px" id="admin-logout-btn">خروج</button>
+      </div>
+    </header>
+
+    <div class="admin-nav-tabs">
+      <button type="button" class="pill-btn active" data-admin-tab="broadcast">📢 بث رسالة لكل العالم</button>
+      <button type="button" class="pill-btn" data-admin-tab="users">👥 المستخدمون (الاسم والصورة فقط)</button>
+    </div>
+
+    <div class="admin-body">
+      <!-- Broadcast Tab -->
+      <div class="admin-inner" id="admin-tab-broadcast">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+            <div>
+              <h2 style="font-size:17px;font-weight:800">إرسال إعلان أو تحديث للجميع</h2>
+              <p style="font-size:12.5px;color:var(--text-secondary)">تصل الرسالة فوراً لكل المستخدمين داخل قناة <strong class="ltr">@bffchat</strong> ولا يمكن لأحد الرد عليها.</p>
+            </div>
+            <span class="me-url-chip" id="admin-recipient-count" style="max-width:none;font-family:inherit;padding:5px 12px;font-weight:700"></span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:12px">
+            <div class="input-wrap">
+              <textarea id="admin-broadcast-text" rows="3" placeholder="اكتب التحديث الرسمي الذي سيصل لكل مستخدمي Bffchat..."></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="btn btn-ghost" style="padding:8px 12px;font-size:12.5px" id="admin-attach-img">🖼️ إرفاق صورة</button>
+              <button type="button" class="btn btn-ghost" style="padding:8px 12px;font-size:12.5px" id="admin-attach-vid">🎬 إرفاق فيديو</button>
+              <button type="button" class="btn btn-ghost" style="padding:8px 12px;font-size:12.5px" id="admin-send-sticker">🏷️ إرسال ملصق</button>
+              <button type="button" class="btn btn-ghost btn-voice-admin" style="padding:8px 12px;font-size:12.5px" id="admin-send-voice">🎤 تسجيل بث صوتي</button>
+              <input id="admin-img-input" type="file" accept="image/*" class="hidden" />
+              <input id="admin-vid-input" type="file" accept="video/*" class="hidden" />
+            </div>
+            <button type="button" class="btn btn-primary" id="admin-send-broadcast">📢 إرسال لكل العالم</button>
+          </div>
+          <div id="admin-pending-media" class="hidden" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:12px">سجل التحديثات المرسلة</h3>
+          <div id="admin-broadcast-feed" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- Users Privacy Directory Tab -->
+      <div class="admin-inner hidden" id="admin-tab-users">
+        <div class="privacy-shield">
+          <span style="font-size:22px">🔒</span>
+          <div>
+            <strong>صلاحية الأدمن محدودة لحماية خصوصية الأصدقاء</strong><br />
+            مسموح لك فقط معرفة من هو موجود في التطبيق وعرض <strong>الاسم والصورة فقط</strong>. لا يمكنك رؤية كلمات المرور أو الروابط الخاصة أو المحادثات بين الأصدقاء.
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <h2 style="font-size:16px;font-weight:800">المستخدمون الموجودون في Bffchat</h2>
+            <span class="unread-badge" id="admin-users-total">0</span>
+          </div>
+          <div class="users-grid" id="admin-users-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MODALS
+       ============================================================ -->
+  <!-- Add Friend Modal -->
+  <div class="modal-backdrop hidden" id="modal-add-friend">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">➕ إضافة صديق بالرابط الخاص</div>
+        <button type="button" class="icon-btn" data-close-modal="modal-add-friend">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="add-friend-input">أدخل رابط صديقك (URL)</label>
+          <div class="input-wrap">
+            <span class="url-prefix dynamic-origin-prefix">@</span>
+            <input id="add-friend-input" class="ltr" type="text" placeholder="ahmed_bff" />
+          </div>
+          <div id="add-friend-msg" class="field-msg info">اكتب اسم الرابط الخاص بصديقك أو الصق رابط الدعوة الكامل.</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-confirm-add-friend">ابدأ المحادثة</button>
+
+        <div class="info-note">
+          <strong>شارك رابط الدعوة الخاص بك مع أصحابك:</strong>
+          <div class="invite-share-row">
+            <span id="modal-my-url" class="invite-share-url ltr"></span>
+            <button type="button" class="btn btn-soft" style="padding:5px 10px;font-size:12px;flex-shrink:0" id="btn-modal-copy-url">نسخ الرابط</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ إعدادات Bffchat</div>
+        <button type="button" class="icon-btn" data-close-modal="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Appearance -->
+        <div>
+          <div class="setting-section-title">المظهر والألوان</div>
+          <div class="setting-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>الوضع الداكن (أسود وأزرق)</h4>
+                <p>التبديل بين الوضع الفاتح (أزرق وأبيض) والوضع الداكن (أسود وأزرق).</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="set-dark-mode" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div>
+          <div class="setting-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <span>الإشعارات الخارجية (خارج التطبيق)</span>
+            <span id="notif-perm-pill" class="notif-status-pill default">بانتظار الإذن</span>
+          </div>
+          <div class="setting-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>إشعارات خارج التطبيق (النظام والمتصفح)</h4>
+                <p id="notif-perm-status">مثال الإشعار: "أحمد بعت: عامل ايه"</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="set-notif-enabled" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="setting-row hidden" id="notif-grant-row">
+              <div class="setting-info">
+                <h4>إذن إرسال الإشعارات خارج التطبيق</h4>
+                <p>اضغط لمنح المتصفح إذن إظهار الإشعارات على جهازك حتى عند تصغير الصفحة.</p>
+              </div>
+              <button type="button" class="btn btn-primary" style="padding:7px 12px;font-size:12px;white-space:nowrap" id="btn-grant-notif-perm">تفعيل الإذن</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>إشعار خارجي حتى أثناء فتح التطبيق</h4>
+                <p>يُظهر إشعار النظام الخارجي دائماً وليس فقط عند تصغير التطبيق.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="set-ext-when-visible" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>عرض نص الرسالة في الإشعار</h4>
+                <p>عند الإغلاق يظهر "لديك رسالة جديدة" لحماية خصوصيتك.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="set-notif-preview" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>صوت تنبيه الرسائل</h4>
+                <p>نغمة لطيفة عند وصول رسالة جديدة أو رسالة جروب أو بث @bffchat.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="set-sound-enabled" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>اهتزاز مع الإشعار (للموبايل)</h4>
+                <p>يهتز الجهاز بلطف عند وصول إشعار خارجي.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="set-vibrate-enabled" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>شارة عدد الرسائل غير المقروءة</h4>
+                <p>تحديث عنوان التبويب وأيقونة التطبيق بعدد الرسائل الجديدة.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="set-tab-badge" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="setting-row" style="flex-wrap:wrap;gap:8px">
+              <div class="setting-info">
+                <h4>اختبار إذن الإشعارات</h4>
+                <p>تحقّق من وصول إشعارات المتصفح على جهازك الآن أو بعد 5 ثوانٍ.</p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn btn-soft" style="padding:7px 11px;font-size:12px;white-space:nowrap" id="btn-test-notification">🔔 الآن</button>
+                <button type="button" class="btn btn-primary" style="padding:7px 11px;font-size:12px;white-space:nowrap" id="btn-test-notif-delayed">⏳ بعد 5 ثواني</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile (hidden for admin) -->
+        <div id="set-profile-section">
+          <div class="setting-section-title">الملف الشخصي والرابط</div>
+          <div class="setting-card" style="padding:14px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="avatar avatar-lg" id="set-avatar-preview"></div>
+              <div style="flex:1;min-width:0">
+                <button type="button" class="btn btn-soft" style="padding:7px 12px;font-size:12.5px" id="btn-change-avatar">تغيير الصورة</button>
+                <input id="set-avatar-file" type="file" accept="image/*" class="hidden" />
+                <div style="font-size:12px;color:var(--text-muted);margin-top:5px" class="ltr" id="set-url-display"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-display-name">اسم المستخدم</label>
+              <div style="display:flex;gap:8px">
+                <div class="input-wrap" style="flex:1">
+                  <input id="set-display-name" type="text" maxlength="28" />
+                </div>
+                <button type="button" class="btn btn-primary" style="padding:8px 14px;font-size:13px" id="btn-save-profile">حفظ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy -->
+        <div>
+          <div class="setting-section-title">الخصوصية والحماية</div>
+          <div class="setting-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>حماية الروابط</h4>
+                <p>ممنوع تسجيل أي رابط يحتوي على أسماء شركات عالمية (whatsapp, facebook, google...).</p>
+              </div>
+              <span>🛡️</span>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>خصوصية الأدمن @bffchat</h4>
+                <p>الأدمن لا يرى أي محادثات خاصة أو جروبات أو كلمات مرور — يرى الاسم والصورة فقط.</p>
+              </div>
+              <span>🔒</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account actions -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
+          <button type="button" class="btn btn-ghost" style="flex:1;font-size:13px" id="btn-switch-account">تسجيل الدخول بحساب آخر</button>
+          <button type="button" class="btn btn-danger" style="flex:1;font-size:13px" id="btn-logout">تسجيل الخروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Group Modal -->
+  <div class="modal-backdrop hidden" id="modal-create-group">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">👥 إنشاء جروب جديد</div>
+        <button type="button" class="icon-btn" data-close-modal="modal-create-group">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <div class="group-hero-avatar">
+            <div class="avatar" id="cg-avatar-preview"></div>
+            <button type="button" class="avatar-edit-fab" id="cg-upload-trigger" title="رفع صورة للجروب">📷</button>
+            <input id="cg-avatar-file" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div class="avatar-picker-row" id="cg-avatar-picker" style="justify-content:center"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cg-name">اسم الجروب</label>
+          <div class="input-wrap">
+            <input id="cg-name" type="text" maxlength="36" placeholder="مثال: شلة الجامعة أو سهرة الخميس 🎉" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cg-desc">وصف مختصر (اختياري)</label>
+          <div class="input-wrap">
+            <input id="cg-desc" type="text" maxlength="90" placeholder="اكتب فكرة الجروب..." />
+          </div>
+        </div>
+
+        <div>
+          <div class="setting-section-title">أذونات الجروب للأصدقاء</div>
+          <div class="setting-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>السماح بتغيير اسم الجروب</h4>
+                <p>لو مفعّل، صحابك يقدروا يعدّلوا اسم الجروب.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cg-perm-name" checked />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <h4>السماح بتغيير صورة الجروب</h4>
+                <p>لو مفعّل، صحابك يقدروا يحطّوا أو يغيّروا صورة الجروب.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cg-perm-photo" checked />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="setting-section-title" style="display:flex;justify-content:space-between;align-items:center">
+            <span>اختر الأصدقاء للجروب</span>
+            <span id="cg-selected-count" style="color:var(--text-muted);font-weight:600">0 محدد</span>
+          </div>
+          <div class="member-select-list" id="cg-members-list"></div>
+        </div>
+
+        <div id="cg-error-msg" class="field-msg err"></div>
+        <button type="button" class="btn btn-primary" id="btn-confirm-create-group">إنشاء الجروب وبدء الدردشة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Info & Permissions Modal -->
+  <div class="modal-backdrop hidden" id="modal-group-info">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">ℹ️ معلومات وأذونات الجروب</div>
+        <button type="button" class="icon-btn" data-close-modal="modal-group-info">✕</button>
+      </div>
+      <div class="modal-body" id="group-info-body"></div>
+    </div>
+  </div>
+
+  <!-- WhatsApp-Style Custom Sticker Maker Studio Modal -->
+  <div class="modal-backdrop hidden" id="modal-sticker-maker">
+    <div class="modal-card sticker-studio-card">
+      <div class="modal-header">
+        <div class="modal-title">🎨 صانع الملصقات المخصص <span class="v2-chip-blue">زي واتساب</span></div>
+        <button type="button" class="icon-btn" data-close-modal="modal-sticker-maker">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px">
+        <div class="studio-grid">
+          <!-- Canvas Stage -->
+          <div class="studio-stage-col">
+            <div class="sticker-checker" id="sticker-stage-wrap">
+              <canvas id="sticker-canvas" width="512" height="512"></canvas>
+              <div class="studio-mode-pill" id="studio-mode-pill">✋ تحريك العناصر</div>
+            </div>
+
+            <div class="studio-quick-bar">
+              <button type="button" class="studio-mini-btn active" id="st-mode-select" title="تحريك وتعديل النص والملصقات">✋ تحريك</button>
+              <button type="button" class="studio-mini-btn" id="st-mode-draw" title="رسم حر بالقلم">✏️ رسم</button>
+              <button type="button" class="studio-mini-btn" id="st-mode-erase" title="مسح الرسم الحر فقط">🧽 ممحاة</button>
+              <button type="button" class="studio-mini-btn" id="st-btn-undo" title="تراجع عن الرسم" disabled>↩</button>
+              <button type="button" class="studio-mini-btn" id="st-btn-redo" title="إعادة الرسم" disabled>↪</button>
+            </div>
+
+            <!-- Selected Layer Controls -->
+            <div class="layer-inspector hidden" id="studio-layer-inspector">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                <strong style="color:var(--blue);font-size:12px" id="inspector-label">العنصر المحدد</strong>
+                <div style="display:flex;gap:4px">
+                  <button type="button" class="studio-mini-btn" style="padding:3px 7px;font-size:11px" id="insp-front" title="تقديم للأمام">⬆️</button>
+                  <button type="button" class="studio-mini-btn" style="padding:3px 7px;font-size:11px" id="insp-back" title="إرجاع للخلف">⬇️</button>
+                  <button type="button" class="studio-mini-btn" style="padding:3px 7px;font-size:11px;color:var(--red)" id="insp-delete" title="حذف العنصر">🗑️</button>
+                </div>
+              </div>
+              <div class="inspector-row hidden" id="insp-text-edit-row">
+                <label>النص</label>
+                <div class="input-wrap" style="flex:1;padding:0 8px">
+                  <input id="insp-text-input" type="text" maxlength="40" style="padding:6px 2px;font-size:12.5px" />
+                </div>
+              </div>
+              <div class="inspector-row">
+                <label>الحجم</label>
+                <input type="range" id="insp-size" min="0.35" max="2.4" step="0.05" value="1" />
+                <span class="ltr" id="insp-size-val" style="min-width:34px;text-align:center;font-weight:700">100%</span>
+              </div>
+              <div class="inspector-row">
+                <label>تدوير</label>
+                <input type="range" id="insp-rotate" min="-180" max="180" step="2" value="0" />
+                <span class="ltr" id="insp-rotate-val" style="min-width:34px;text-align:center;font-weight:700">0°</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tools Column -->
+          <div class="studio-tools-col">
+            <div class="studio-tabs" role="tablist">
+              <button type="button" class="studio-tab-btn active" data-studio-tab="bg">🖼️ خلفية</button>
+              <button type="button" class="studio-tab-btn" data-studio-tab="draw">✏️ رسم</button>
+              <button type="button" class="studio-tab-btn" data-studio-tab="text">🔤 كلام</button>
+              <button type="button" class="studio-tab-btn" data-studio-tab="overlay">🏷️ ملصق فوق</button>
+            </div>
+
+            <!-- Tab 1: Background & Photo & Shape -->
+            <div class="studio-panel" id="studio-panel-bg">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-primary" style="flex:1;padding:9px 12px;font-size:13px" id="st-upload-photo">🖼️ رفع صورة للملصق</button>
+                <button type="button" class="btn btn-danger hidden" style="padding:9px 12px;font-size:12.5px" id="st-remove-photo">إزالة الصورة</button>
+                <input id="st-photo-file" type="file" accept="image/*" class="hidden" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">شكل الملصق</label>
+                <div class="shape-grid" id="st-shape-grid">
+                  <button type="button" class="shape-choice active" data-st-shape="rounded"><span>▢</span><span>مربع ناعم</span></button>
+                  <button type="button" class="shape-choice" data-st-shape="circle"><span>◯</span><span>دائري</span></button>
+                  <button type="button" class="shape-choice" data-st-shape="bubble"><span>💬</span><span>فقاعة كلام</span></button>
+                  <button type="button" class="shape-choice" data-st-shape="heart"><span>🤍</span><span>قلب</span></button>
+                  <button type="button" class="shape-choice" data-st-shape="star"><span>⭐</span><span>نجمة</span></button>
+                  <button type="button" class="shape-choice" data-st-shape="none"><span>⬜</span><span>شفاف حر</span></button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">لون / تدرّج الخلفية</label>
+                <div class="swatch-row" id="st-bg-swatches"></div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-row" style="padding:10px 12px">
+                  <div class="setting-info">
+                    <h4 style="font-size:13px">إطار أبيض زي واتساب</h4>
+                    <p style="font-size:11.5px">يضيف حافة بيضاء سميكة حول الملصق.</p>
+                  </div>
+                  <label class="toggle">
+                    <input type="checkbox" id="st-white-border" checked />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Freehand Drawing -->
+            <div class="studio-panel hidden" id="studio-panel-draw">
+              <div style="display:flex;gap:8px">
+                <button type="button" class="btn btn-primary" style="flex:1;padding:8px 10px;font-size:13px" id="st-tool-brush">✏️ قلم الرسم</button>
+                <button type="button" class="btn btn-ghost" style="flex:1;padding:8px 10px;font-size:13px" id="st-tool-eraser">🧽 ممحاة الرسم</button>
+              </div>
+              <div class="form-group">
+                <label class="form-label">لون القلم</label>
+                <div class="swatch-row" id="st-draw-colors"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">
+                  <span>حجم الخط</span>
+                  <span id="st-brush-size-val" class="ltr" style="color:var(--blue)">10px</span>
+                </label>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <input type="range" class="studio-range" id="st-brush-size" min="3" max="36" value="10" />
+                  <div class="brush-preview-dot" id="st-brush-preview" style="width:14px;height:14px"></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn btn-soft" style="flex:1;padding:8px 10px;font-size:12.5px" id="st-draw-undo">↩ تراجع</button>
+                <button type="button" class="btn btn-soft" style="flex:1;padding:8px 10px;font-size:12.5px" id="st-draw-redo">↪ إعادة</button>
+                <button type="button" class="btn btn-danger" style="flex:1;padding:8px 10px;font-size:12.5px" id="st-draw-clear">مسح الرسم</button>
+              </div>
+              <div class="info-note" style="font-size:11.5px">
+                💡 ارسم مباشرة فوق الملصق بالماوس أو بإصبعك — الممحاة تمسح الرسم فقط ولا تمسح الصورة أو الكلام!
+              </div>
+            </div>
+
+            <!-- Tab 3: Text Layers -->
+            <div class="studio-panel hidden" id="studio-panel-text">
+              <div class="form-group">
+                <label class="form-label" for="st-new-text">اكتب كلام للملصق</label>
+                <div class="input-wrap">
+                  <input id="st-new-text" type="text" maxlength="40" placeholder="مثال: صباح الفل 💙 أو جامد!" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">ستايل النص</label>
+                <div class="shape-grid" id="st-text-style-grid">
+                  <button type="button" class="shape-choice active" data-tx-style="outline"><span>أ</span><span>بإطار بارز</span></button>
+                  <button type="button" class="shape-choice" data-tx-style="pill"><span>▭</span><span>خلفية كبسولة</span></button>
+                  <button type="button" class="shape-choice" data-tx-style="plain"><span>ا</span><span>بسيط</span></button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">لون النص</label>
+                <div class="swatch-row" id="st-text-colors"></div>
+              </div>
+              <div class="form-group" id="st-text-bg-group">
+                <label class="form-label">لون خلفية الكبسولة / الإطار</label>
+                <div class="swatch-row" id="st-text-bg-colors"></div>
+              </div>
+              <button type="button" class="btn btn-primary" id="st-add-text-btn">＋ إضافة الكلام على الملصق</button>
+            </div>
+
+            <!-- Tab 4: Sticker-on-Sticker & Emoji Overlay -->
+            <div class="studio-panel hidden" id="studio-panel-overlay">
+              <div>
+                <div class="setting-section-title" style="margin-bottom:6px">حط ملصق فوق ملصقك (اضغط للإضافة)</div>
+                <div class="studio-sticker-grid" id="st-overlay-stickers"></div>
+              </div>
+              <div id="st-overlay-custom-wrap" class="hidden">
+                <div class="setting-section-title" style="margin-bottom:6px">ملصقاتك المخصصة</div>
+                <div class="studio-sticker-grid" id="st-overlay-custom"></div>
+              </div>
+              <div>
+                <div class="setting-section-title" style="margin-bottom:6px">إيموجي كبيرة</div>
+                <div class="studio-emoji-grid" id="st-overlay-emojis"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-footer">
+        <div class="input-wrap" style="min-width:160px;flex:1;max-width:240px">
+          <input id="st-save-name" type="text" maxlength="22" placeholder="اسم الملصق (اختياري)" style="padding:8px 4px;font-size:13px" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost" style="padding:9px 13px;font-size:12.5px" id="st-reset-all">إعادة ضبط</button>
+          <button type="button" class="btn btn-soft" style="padding:9px 14px;font-size:13px" id="st-save-only">💾 حفظ في ملصقاتي</button>
+          <button type="button" class="btn btn-primary" style="padding:9px 16px;font-size:13px" id="st-save-and-send">➤ حفظ وإرسال</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Sticker Picker Modal -->
+  <div class="modal-backdrop hidden" id="modal-admin-sticker">
+    <div class="modal-card" style="max-width:420px">
+      <div class="modal-header">
+        <div class="modal-title">🏷️ بث ملصق لكل العالم</div>
+        <button type="button" class="icon-btn" data-close-modal="modal-admin-sticker">✕</button>
+      </div>
+      <div class="modal-body" style="padding:10px">
+        <div class="stickers-grid" id="admin-stickers-grid" style="max-height:340px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop hidden" id="modal-lightbox">
+    <button type="button" class="icon-btn" data-close-modal="modal-lightbox" style="position:fixed;top:16px;right:16px;background:rgba(0,0,0,0.55);color:#fff;width:42px;height:42px;border-radius:50%">✕</button>
+    <img id="lightbox-img" class="lightbox-img" alt="عرض الصورة" />
+  </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

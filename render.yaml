@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: bffchat-v2
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data/bffchat
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: bffchat-data
+      mountPath: /var/data/bffchat
+      sizeGB: 1
